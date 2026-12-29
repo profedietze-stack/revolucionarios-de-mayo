@@ -195,19 +195,34 @@
 /* ===== PASO DE PÁGINA ENTRE EVENTOS ===== */
 .page-turn .narrative-area { view-transition-name: pagina; }
 .page-turn .choices-area { view-transition-name: opciones; }
-::view-transition-old(pagina) { animation: pagina-sale 0.25s ease-in both; }
-::view-transition-new(pagina) { animation: pagina-entra 0.45s 0.15s ease-out both; }
-::view-transition-old(opciones) { animation-duration: 0.2s; }
-::view-transition-new(opciones) { animation-duration: 0.45s; }
+::view-transition-old(pagina) { animation: pagina-sale 0.16s ease-in both; }
+::view-transition-new(pagina) { animation: pagina-entra 0.26s 0.08s ease-out both; }
+::view-transition-old(opciones) { animation-duration: 0.14s; }
+::view-transition-new(opciones) { animation-duration: 0.3s; }
 @keyframes pagina-sale  { to   { opacity: 0; transform: translateX(-28px); filter: sepia(0.8); } }
 @keyframes pagina-entra { from { opacity: 0; transform: translateX(28px);  filter: sepia(0.8); } }
+
+/* ===== CAMBIO DE DÍA ===== */
+#overlay-day {
+  position: fixed; inset: 0; z-index: 1600;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px 24px 30vh; text-align: center; /* fecha arriba: al medio va el aviso de prestigio */
+  background: var(--ink); color: var(--sepia-pale);
+  font-family: 'Cinzel', serif; font-size: clamp(1.6rem, 5vw, 2.6rem); letter-spacing: 0.08em;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0s 0.5s;
+}
+#overlay-day.visible { opacity: 1; visibility: visible; transition: opacity 0.5s ease; }
+
+/* El cambio de prestigio/riesgo se sigue viendo sobre el oscuro */
+body:has(#overlay-day.visible) #stat-delta-toast { z-index: 1700; }
 
 /* ===== ENTRADA DE VENTANAS ===== */
 .overlay > * { transform: translateY(18px) scale(0.97); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .overlay.visible > * { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen, .overlay, .overlay > *, #overlay-act { transition: none; }
+  .screen, .overlay, .overlay > *, #overlay-act, #overlay-day, #overlay-day.visible { transition: none; }
   .screen.hidden, .overlay > * { transform: none; }
   .narrative-text, .choice-btn, .act-transition-inner, .act-transition-inner * { animation: none !important; }
 }

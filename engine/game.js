@@ -179,17 +179,43 @@ function charDialogueNext() {
   }
 }
 
+// Fecha del evento sin el momento del día: "... · 24 de mayo de 1810, medianoche" → "24 de mayo de 1810".
+function _eventDay(ev) {
+  return (ev.subtitle || '').split('·').pop().split(',')[0].trim();
+}
+
+// Fecha que el jugador tiene delante. null = no comparar (la portada de acto ya oscurece).
+let _shownDay = null;
+
 function renderEvent() {
   const ev = getEvent(GS.currentEvent);
   if (!ev) { endGame(); return; }
 
-  // Mostrar personaje UNA sola vez por evento: personaje primero, evento después del diálogo.
+  const day = _eventDay(ev);
+  const newDay = _shownDay && day && day !== _shownDay &&
+    document.getElementById('screen-game').classList.contains('active');
+  _shownDay = day;
+  if (newDay) _darkCard(day, () => _presentEvent(ev, _doRenderEvent));
+  else _presentEvent(ev, e => _turnPage(() => _doRenderEvent(e)));
+}
+
+// Personaje UNA sola vez por evento: primero el diálogo, después el evento.
+function _presentEvent(ev, draw) {
   if (ev.showCharacter && !GS.seenCharacters.includes(ev.id)) {
     GS.seenCharacters.push(ev.id);
     showCharacter(ev.showCharacter.id, ev.showCharacter.ctx, () => _turnPage(() => _doRenderEvent(ev)));
     return;
   }
-  _turnPage(() => _doRenderEvent(ev));
+  draw(ev);
+}
+
+// Cambio de día: funde a oscuro, muestra la fecha, cambia el evento tapado y aclara.
+function _darkCard(day, swap) {
+  const card = document.getElementById('overlay-day');
+  card.textContent = day;
+  card.classList.add('visible');
+  setTimeout(swap, 600);                                   // ya está todo oscuro
+  setTimeout(() => card.classList.remove('visible'), 3200); // ~2,6 s para leer la fecha
 }
 
 // Paso de "página" entre eventos. Sin soporte del navegador, o entrando desde
@@ -201,7 +227,9 @@ function _turnPage(update) {
       matchMedia('(prefers-reduced-motion: reduce)').matches) return update();
   // La clase limita view-transition-name al paso: fijo, atraparía la escena ampliada.
   root.classList.add('page-turn');
-  document.startViewTransition(update).finished.finally(() => root.classList.remove('page-turn'));
+  const vt = document.startViewTransition(update);
+  vt.ready.catch(() => {}); // si el navegador saltea la animación, el evento se dibuja igual
+  vt.finished.finally(() => root.classList.remove('page-turn'));
 }
 
 function _doRenderEvent(ev) {

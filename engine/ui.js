@@ -48,6 +48,7 @@ function showActTransition(actNum, callback) {
   const data = ACT_TRANSITIONS[actNum];
   if (!data) { callback(); return; }
   AudioEngine.playActTransition(actNum);
+  _shownDay = null; // tras la portada de acto no va además la tarjeta de fecha
 
   const scene = ACT_SCENES[actNum];
   const sceneHTML = scene
