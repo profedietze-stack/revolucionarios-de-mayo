@@ -186,10 +186,22 @@ function renderEvent() {
   // Mostrar personaje UNA sola vez por evento: personaje primero, evento después del diálogo.
   if (ev.showCharacter && !GS.seenCharacters.includes(ev.id)) {
     GS.seenCharacters.push(ev.id);
-    showCharacter(ev.showCharacter.id, ev.showCharacter.ctx, () => _doRenderEvent(ev));
+    showCharacter(ev.showCharacter.id, ev.showCharacter.ctx, () => _turnPage(() => _doRenderEvent(ev)));
     return;
   }
-  _doRenderEvent(ev);
+  _turnPage(() => _doRenderEvent(ev));
+}
+
+// Paso de "página" entre eventos. Sin soporte del navegador, o entrando desde
+// otra pantalla (que ya tiene su fundido), se dibuja directo.
+function _turnPage(update) {
+  const root = document.documentElement;
+  if (!document.startViewTransition ||
+      !document.getElementById('screen-game').classList.contains('active') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return update();
+  // La clase limita view-transition-name al paso: fijo, atraparía la escena ampliada.
+  root.classList.add('page-turn');
+  document.startViewTransition(update).finished.finally(() => root.classList.remove('page-turn'));
 }
 
 function _doRenderEvent(ev) {

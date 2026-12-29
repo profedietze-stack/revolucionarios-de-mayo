@@ -214,7 +214,7 @@
   font-size: 1.1rem; line-height: 1.85;
   color: var(--ink-light); margin-bottom: 12px;
   font-family: 'Cormorant Garamond', serif;
-  animation: fade-in 0.5s ease;
+  animation: fade-in 0.5s ease both;
 }
 .narrative-text.first-paragraph::first-letter {
   font-size: 3em; float: left; line-height: 0.75;
